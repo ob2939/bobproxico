@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17243a">
+  <title>Bobproxico — Game Room</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111a2a;
+      --panel: #1b2940;
+      --panel-light: #233550;
+      --blue: #70aaff;
+      --blue-dark: #3978d5;
+      --text: #f3f6fb;
+      --muted: #aab8ca;
+      --border: #354963;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at top left, #233d60 0, transparent 42rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+
+    .wrap {
+      width: min(1050px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0;
+    }
+
+    header { margin-bottom: 32px; }
+
+    .eyebrow {
+      color: var(--blue);
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 8px 0;
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: -.05em;
+    }
+
+    .subtitle { color: var(--muted); font-size: 1.1rem; }
+
+    .notice {
+      margin: 24px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #18263a;
+      color: var(--muted);
+    }
+
+    .notice strong { color: var(--text); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(145deg, var(--panel), #172338);
+      box-shadow: 0 16px 42px #050a1280;
+    }
+
+    .panel h2 { margin: 0 0 6px; font-size: 1.35rem; }
+    .hint { margin: 0 0 18px; color: var(--muted); }
+
+    .game-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    button, .roblox-link {
+      border: 0;
+      border-radius: 10px;
+      background: var(--panel-light);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s, background .15s;
+    }
+
+    button { padding: 10px 14px; }
+    button:hover, .roblox-link:hover { transform: translateY(-1px); }
+    button:focus-visible, a:focus-visible { outline: 3px solid #a7ceff; outline-offset: 3px; }
+
+    .game-tabs button[aria-selected="true"],
+    .primary {
+      background: var(--blue-dark);
+    }
+
+    .status {
+      min-height: 28px;
+      margin: 0 0 12px;
+      color: #c9dcf5;
+      font-weight: 700;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(60px, 96px));
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .square {
+      display: grid;
+      aspect-ratio: 1;
+      place-items: center;
+      padding: 0;
+      background: #263a56;
+      font-size: 2rem;
+    }
+
+    .square:hover { background: #304968; }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(54px, 76px));
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .memory-card {
+      display: grid;
+      aspect-ratio: 1;
+      place-items: center;
+      padding: 0;
+      background: #263a56;
+      font-size: 1.65rem;
+    }
+
+    .memory-card.revealed, .memory-card.matched { background: #315783; }
+    .memory-card.matched { cursor: default; }
+
+    .game-view[hidden] { display: none; }
+
+    .roblox-card {
+      background: linear-gradient(145deg, #263a56, #1a2a40);
+    }
+
+    .roblox-mark {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      margin-bottom: 16px;
+      border-radius: 15px;
+      background: #f1f5fa;
+      color: #17243a;
+      font-size: 1.7rem;
+      font-weight: 900;
+      transform: rotate(-8deg);
+    }
+
+    .roblox-card p { color: var(--muted); }
+
+    .roblox-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 11px 15px;
+      background: var(--blue-dark);
+      text-decoration: none;
+    }
+
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    @media (max-width: 720px) {
+      .wrap { padding: 32px 0; }
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Your personal game room</div>
+      <h1>Bobproxico</h1>
+      <p class="subtitle">Pick a game and have fun.</p>
+    </header>
+
+    <p class="notice">
+      <strong>Private access:</strong> Protect this site with Cloudflare Access email
+      one-time PINs. This page itself does not provide secure login.
+    </p>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="games-heading">
+        <h2 id="games-heading">Built-in games</h2>
+        <p class="hint">Quick games that run right here in your browser.</p>
+
+        <div class="game-tabs" role="tablist" aria-label="Choose a game">
+          <button type="button" role="tab" id="tab-ttt" aria-selected="true"
+                  aria-controls="game-ttt">Tic-Tac-Toe</button>
+          <button type="button" role="tab" id="tab-memory" aria-selected="false"
+                  aria-controls="game-memory">Memory</button>
+        </div>
+
+        <section class="game-view" id="game-ttt" role="tabpanel" aria-labelledby="tab-ttt">
+          <p class="status" id="ttt-status" aria-live="polite">X’s turn</p>
+          <div class="board" id="ttt-board" aria-label="Tic-Tac-Toe board"></div>
+          <button class="primary" type="button" id="ttt-reset">New round</button>
+        </section>
+
+        <section class="game-view" id="game-memory" role="tabpanel"
+                 aria-labelledby="tab-memory" hidden>
+          <p class="status" id="memory-status" aria-live="polite">Moves: 0 · Pairs: 0/6</p>
+          <div class="memory-grid" id="memory-grid" aria-label="Memory cards"></div>
+          <button class="primary" type="button" id="memory-reset">Shuffle cards</button>
+        </section>
+      </section>
+
+      <aside class="panel roblox-card">
+        <div class="roblox-mark" aria-hidden="true">R</div>
+        <h2>Roblox</h2>
+        <p>Open Roblox’s official website to play. This card does not proxy Roblox or ask for your Roblox login.</p>
+        <a class="roblox-link" href="https://www.roblox.com/" target="_blank"
+           rel="noopener noreferrer">Open Roblox ↗</a>
+      </aside>
+    </div>
+
+    <footer>Bobproxico · Made for fun</footer>
+  </main>
+
+  <script>
+    // Game selector
+    const tabs = [
+      { button: document.getElementById("tab-ttt"), panel: document.getElementById("game-ttt") },
+      { button: document.getElementById("tab-memory"), panel: document.getElementById("game-memory") }
+    ];
+
+    tabs.forEach(({ button, panel }) => {
+      button.addEventListener("click", () => {
+        tabs.forEach(item => {
+          const selected = item.button === button;
+          item.button.setAttribute("aria-selected", String(selected));
+          item.panel.hidden = !selected;
+        });
+      });
+    });
+
+    // Two-player Tic-Tac-Toe
+    const boardElement = document.getElementById("ttt-board");
+    const statusElement = document.getElementById("ttt-status");
+    let squares = Array(9).fill("");
+    let currentPlayer = "X";
+    let tttOver = false;
+    const winningLines = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function renderTicTacToe() {
+      boardElement.replaceChildren();
+      squares.forEach((value, index) => {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "square";
+        cell.textContent = value;
+        cell.setAttribute("aria-label", `Square ${index + 1}${value ? `, ${value}` : ", empty"}`);
+        cell.disabled = Boolean(value) || tttOver;
+        cell.addEventListener("click", () => playSquare(index));
+        boardElement.append(cell);
+      });
+    }
+
+    function playSquare(index) {
+      if (squares[index] || tttOver) return;
+      squares[index] = currentPlayer;
+
+      const winner = winningLines.find(line => line.every(i => squares[i] === currentPlayer));
+      if (winner) {
+        statusElement.textContent = `${currentPlayer} wins!`;
+        tttOver = true;
+      } else if (squares.every(Boolean)) {
+        statusElement.textContent = "It’s a draw!";
+        tttOver = true;
+      } else {
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusElement.textContent = `${currentPlayer}’s turn`;
+      }
+      renderTicTacToe();
+    }
+
+    document.getElementById("ttt-reset").addEventListener("click", () => {
+      squares = Array(9).fill("");
+      currentPlayer = "X";
+      tttOver = false;
+      statusElement.textContent = "X’s turn";
+      renderTicTacToe();
+    });
+
+    renderTicTacToe();
+
+    // Memory matching game
+    const symbols = ["🎮", "🚀", "⭐", "🎲", "🍀", "🔥"];
+    const memoryGrid = document.getElementById("memory-grid");
+    const memoryStatus = document.getElementById("memory-status");
+    let deck = [];
+    let firstCard = null;
+    let locked = false;
+    let moves = 0;
+    let pairs = 0;
+
+    function startMemoryGame() {
+      deck = [...symbols, ...symbols]
+        .map((symbol, id) => ({ symbol, id }))
+        .sort(() => Math.random() - 0.5);
+      firstCard = null;
+      locked = false;
+      moves = 0;
+      pairs = 0;
+      memoryStatus.textContent = `Moves: ${moves} · Pairs: ${pairs}/${symbols.length}`;
+      renderMemory();
+    }
+
+    function renderMemory() {
+      memoryGrid.replaceChildren();
+      deck.forEach(card => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "memory-card";
+        const visible = card.revealed || card.matched;
+        button.textContent = visible ? card.symbol : "?";
+        button.setAttribute("aria-label", visible ? card.symbol : "Hidden card");
+        if (card.revealed) button.classList.add("revealed");
+        if (card.matched) button.classList.add("matched");
+        button.disabled = locked || card.matched || card.revealed;
+        button.addEventListener("click", () => flipCard(card));
+        memoryGrid.append(button);
+      });
+    }
+
+    function flipCard(card) {
+      if (locked || card.matched || card.revealed) return;
+      card.revealed = true;
+
+      if (!firstCard) {
+        firstCard = card;
+        renderMemory();
+        return;
+      }
+
+      moves++;
+      memoryStatus.textContent = `Moves: ${moves} · Pairs: ${pairs}/${symbols.length}`;
+
+      if (firstCard.symbol === card.symbol) {
+        firstCard.matched = true;
+        card.matched = true;
+        pairs++;
+        firstCard = null;
+        memoryStatus.textContent = pairs === symbols.length
+          ? `You got them all in ${moves} moves!`
+          : `Moves: ${moves} · Pairs: ${pairs}/${symbols.length}`;
+        renderMemory();
+      } else {
+        locked = true;
+        renderMemory();
+        window.setTimeout(() => {
+          firstCard.revealed = false;
+          card.revealed = false;
+          firstCard = null;
+          locked = false;
+          renderMemory();
+        }, 800);
+      }
+    }
+
+    document.getElementById("memory-reset").addEventListener("click", startMemoryGame);
+    startMemoryGame();
+  </script>
+</body>
+</html>
